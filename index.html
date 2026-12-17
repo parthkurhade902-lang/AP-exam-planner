@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#142d50">
 <title>My AP Planner</title>
+<link rel="manifest" href="./manifest.webmanifest">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#172b45;font-family:Arial,sans-serif;padding:14px}
@@ -123,6 +124,13 @@ document.querySelectorAll(".filters button").forEach(x=>x.classList.remove("acti
 b.classList.add("active");render();
 }
 render();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
 </script>
 </body>
 </html>
