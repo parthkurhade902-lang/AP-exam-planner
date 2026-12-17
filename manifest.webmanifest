@@ -1,23 +1,27 @@
 
 {
+  "id": "/AP-exam-planner/",
   "name": "AP Exam Planner",
   "short_name": "AP Planner",
-  "description": "My personal eight AP study planner",
-  "start_url": "./",
-  "scope": "./",
+  "description": "Your personal AP study planner",
+  "start_url": "/AP-exam-planner/",
+  "scope": "/AP-exam-planner/",
   "display": "standalone",
-  "background_color": "#f3f6fb",
-  "theme_color": "#142d50",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#B9D9F5",
   "icons": [
     {
       "src": "icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
