@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142d50">
+<title>My AP Planner</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fb;color:#172b45;font-family:Arial,sans-serif;padding:14px}
+header{background:#142d50;color:white;padding:24px;border-radius:18px}
+h1{font-size:27px;margin:8px 0}
+.sub{color:#d7e3f4;font-size:13px}
+.stats{display:flex;justify-content:space-between;margin-top:22px}
+.big{font-size:27px;font-weight:bold}
+.track{height:9px;background:#49617d;border-radius:20px;margin-top:10px;overflow:hidden}
+.fill{height:100%;background:white;width:0}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}
+.tile,.card,.timeline{background:white;border-radius:13px;padding:14px;border:1px solid #dce4ef}
+.tile{text-align:center;background:#e8eef7}
+.tile b{display:block;font-size:23px;color:#142d50}
+h2{font-size:19px;color:#142d50;margin-top:24px}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+button{padding:9px 13px;border-radius:20px;border:1px solid #dce4ef;background:white;color:#142d50}
+button.active{background:#142d50;color:white}
+.card{margin:10px 0}
+.head{display:flex;justify-content:space-between;gap:8px;cursor:pointer;font-weight:bold;color:#142d50}
+.meta{font-size:12px;color:#66758a;margin-top:5px}
+.topics{display:none;border-top:1px solid #dce4ef;margin-top:12px;padding-top:10px}
+.card.open .topics{display:block}
+label{display:flex;gap:9px;padding:8px 0;font-size:14px}
+input{accent-color:#142d50;width:17px;height:17px}
+li{padding:7px 0}
+footer{background:#142d50;color:white;text-align:center;padding:14px;border-radius:12px;margin-top:20px;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+<div class="sub">YOUR ACADEMIC DASHBOARD</div>
+<h1>AP EXAM PLANNER</h1>
+<div class="sub">Your journey to Computer Science & AI Engineering</div>
+<div class="stats">
+<div><div class="big" id="done">0/32</div><div class="sub">Topics completed</div></div>
+<div style="text-align:right"><div class="big" id="pct">0%</div><div class="sub">Progress</div></div>
+</div>
+<div class="track"><div class="fill" id="bar"></div></div>
+</header>
+
+<div class="tiles">
+<div class="tile"><b>2</b>Easy</div>
+<div class="tile"><b>4</b>Moderate</div>
+<div class="tile"><b>2</b>Difficult</div>
+</div>
+
+<h2>My Eight AP Subjects</h2>
+<div class="filters">
+<button class="active" onclick="filter('All',this)">All</button>
+<button onclick="filter('Easy',this)">Easy</button>
+<button onclick="filter('Moderate',this)">Moderate</button>
+<button onclick="filter('Difficult',this)">Difficult</button>
+</div>
+<div id="subjects"></div>
+
+<h2>My Academic Timeline</h2>
+<div class="timeline">
+<ul>
+<li><b>Class 10 · 2027</b><br>AP Computer Science Principles</li>
+<li><b>Class 11 · 2028</b><br>AP Psychology, AP Statistics, AP Computer Science A</li>
+<li><b>Class 12 · 2029</b><br>AP English Language, AP Chemistry, AP Calculus BC, AP Physics C: Mechanics</li>
+</ul>
+</div>
+<footer>DISCIPLINE · CURIOSITY · CONSISTENCY</footer>
+
+<script>
+const subjects=[
+["AP Computer Science Principles","Easy","Class 10",["Computing fundamentals","Algorithms","Programming project","Data and networks"]],
+["AP Psychology","Easy","Class 11",["Biological bases","Cognition","Development","Social psychology"]],
+["AP Computer Science A","Moderate","Class 11",["Java basics","Objects and classes","Arrays","Algorithms"]],
+["AP Statistics","Moderate","Class 11",["Exploring data","Sampling","Probability","Inference"]],
+["AP English Language","Moderate","Class 12",["Rhetorical analysis","Argument","Evidence","Synthesis"]],
+["AP Chemistry","Moderate","Class 12",["Atomic structure","Bonding","Reactions","Equilibrium"]],
+["AP Calculus BC","Difficult","Class 12",["Limits","Differentiation","Integration","Series"]],
+["AP Physics C: Mechanics","Difficult","Class 12",["Kinematics","Newton's laws","Work and energy","Momentum and rotation"]]
+];
+let saved={};
+try{saved=JSON.parse(localStorage.getItem("apProgress")||"{}")}catch(e){}
+let current="All",opened=0;
+function render(){
+let root=document.getElementById("subjects");root.innerHTML="";
+subjects.forEach((s,i)=>{
+if(current!=="All"&&current!==s[1])return;
+let card=document.createElement("div");card.className="card"+(opened===i?" open":"");
+let head=document.createElement("div");head.className="head";
+let title=document.createElement("span");title.textContent=(i+1)+". "+s[0];
+let tag=document.createElement("span");tag.textContent=s[1];
+head.append(title,tag);
+head.onclick=()=>{opened=opened===i?-1:i;render()};
+let topics=document.createElement("div");topics.className="topics";
+let count=0;
+s[3].forEach((t,j)=>{
+let key=i+"-"+j,row=document.createElement("label"),check=document.createElement("input"),txt=document.createElement("span");
+check.type="checkbox";check.checked=!!saved[key];
+if(check.checked)count++;
+txt.textContent=t;
+check.onchange=()=>{saved[key]=check.checked;localStorage.setItem("apProgress",JSON.stringify(saved));renderStats()};
+row.append(check,txt);topics.append(row);
+});
+let meta=document.createElement("div");meta.className="meta";meta.textContent=s[2]+" · "+count+"/4 topics complete";
+topics.prepend(meta);card.append(head,topics);root.append(card);
+});
+renderStats();
+}
+function renderStats(){
+let n=Object.values(saved).filter(Boolean).length;
+document.getElementById("done").textContent=n+"/32";
+document.getElementById("pct").textContent=Math.round(n/32*100)+"%";
+document.getElementById("bar").style.width=(n/32*100)+"%";
+}
+function filter(f,b){
+current=f;
+document.querySelectorAll(".filters button").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");render();
+}
+render();
+</script>
+</body>
+</html>
